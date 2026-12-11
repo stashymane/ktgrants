@@ -18,7 +18,7 @@ import kotlin.reflect.KProperty
  * @param grant What capability this permission grants.
  */
 @Serializable(with = PermissionSerializer::class)
-public data class Permission(
+public value class Permission(
     val scope: Scope,
     val subject: Subject,
     val grant: Grant

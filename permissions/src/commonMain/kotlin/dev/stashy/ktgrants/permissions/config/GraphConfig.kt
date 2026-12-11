@@ -40,7 +40,7 @@ internal open class GraphConfigImpl<T> : GraphConfig<T> {
     internal fun buildInverted(): Map<T, Set<T>> {
         val flattened = flatten(graph)
         val result = mutableMapOf<T, MutableSet<T>>()
-        for ((provider, providedSet) in flattened) {
+        for ([provider, providedSet] in flattened) {
             for (provided in providedSet) {
                 if (provider == provided) continue
                 result.getOrPut(provided) { mutableSetOf() }.add(provider)

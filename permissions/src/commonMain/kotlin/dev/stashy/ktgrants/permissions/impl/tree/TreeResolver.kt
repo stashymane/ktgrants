@@ -3,7 +3,7 @@ package dev.stashy.ktgrants.permissions.impl.tree
 import dev.stashy.ktgrants.permissions.*
 import dev.stashy.ktgrants.permissions.impl.processors.PermissionProcessor
 
-internal class TreeResolver(
+internal value class TreeResolver(
     private val processors: List<PermissionProcessor>,
     private val scopeLookup: Lookup<Scope>,
     private val subjectLookup: Lookup<Subject>,
@@ -17,7 +17,7 @@ internal class TreeResolver(
     }
 }
 
-internal class PermissionTree(
+internal value class PermissionTree(
     val root: Map<Scope, Map<Subject, Set<Grant>>>
 ) {
     companion object {
@@ -33,7 +33,7 @@ internal class PermissionTree(
     }
 }
 
-internal data class TreePermissionCollection(
+internal value class TreePermissionCollection(
     private val tree: PermissionTree,
     private val scopeLookup: Lookup<Scope>,
     private val subjectLookup: Lookup<Subject>,
