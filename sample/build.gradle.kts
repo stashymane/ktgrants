@@ -1,14 +1,11 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+
+    id("multiplatform.target.jvm")
+    id("multiplatform.target.wasmJs.node")
 }
 
 kotlin {
-    jvm()
-    @Suppress("OPT_IN_USAGE")
-    wasmJs {
-        nodejs()
-    }
-
     sourceSets.commonMain {
         dependencies {
             implementation(projects.permissions)
