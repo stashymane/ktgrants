@@ -31,7 +31,16 @@ public interface Actor : SubjectProvider, PermissionHolder {
             policy: PermissionPolicy,
             subject: SubjectProvider,
             permissions: Set<Permission>
-        ): Actor = ActorDelegate(policy, subject, permissions)
+        ): Actor = Delegate(policy, subject, permissions)
+
+
+        internal class Delegate(
+            policy: PermissionPolicy,
+            subject: SubjectProvider,
+            permissions: Set<Permission>
+        ) : Actor,
+            PermissionHolder by PermissionHolder.create(policy, permissions),
+            SubjectProvider by subject
     }
 }
 
@@ -43,11 +52,3 @@ public inline fun <E, P> Actor.authorize(
     val request = builder(config)
     return authorize(request.action, request.entity)
 }
-
-internal class ActorDelegate(
-    policy: PermissionPolicy,
-    subject: SubjectProvider,
-    permissions: Set<Permission>
-) : Actor,
-    PermissionHolder by PermissionHolder.create(policy, permissions),
-    SubjectProvider by subject

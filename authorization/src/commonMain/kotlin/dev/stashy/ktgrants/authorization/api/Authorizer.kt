@@ -13,37 +13,35 @@ public interface ContextualAuthorizer<E : Any, P : PermissionConfig, C> {
     public companion object {
         public operator fun <E : Any, P : PermissionConfig, C> invoke(
             builder: ContextualRequirementBuilder<E, P, C>
-        ): ContextualAuthorizer<E, P, C> = ContextualAuthorizerDelegate(builder)
+        ): ContextualAuthorizer<E, P, C> = Delegate(builder)
+
+        internal class Delegate<E : Any, P : PermissionConfig, C>(
+            private val builder: ContextualRequirementBuilder<E, P, C>
+        ) : ContextualAuthorizer<E, P, C> {
+            context(config: P)
+            override fun verify(entity: E, actor: Actor, action: Action, context: C): Boolean =
+                RequirementContextImpl(action, entity, actor).apply {
+                    builder.invoke(this, config, context)
+                }.result()
+        }
     }
 }
 
 public interface Authorizer<E : Any, P : PermissionConfig> : ContextualAuthorizer<E, P, Unit> {
     context(config: P)
-    public fun verify(entity: E, actor: Actor, action: Action): Boolean
+    public fun verify(entity: E, actor: Actor, action: Action): Boolean =
+        verify(entity, actor, action, Unit)
 
     public companion object {
         public operator fun <E : Any, P : PermissionConfig> invoke(
             builder: RequirementBuilder<E, P>
-        ): Authorizer<E, P> = AuthorizerAdapter(builder)
-    }
-}
+        ): Authorizer<E, P> = Adapter(builder)
 
-internal class AuthorizerAdapter<E : Any, P : PermissionConfig>(
-    builder: RequirementBuilder<E, P>
-) : Authorizer<E, P>,
-    ContextualAuthorizer<E, P, Unit> by ContextualAuthorizerDelegate(builder) {
-    context(config: P)
-    override fun verify(entity: E, actor: Actor, action: Action): Boolean =
-        verify(entity, actor, action, Unit)
-}
-
-internal class ContextualAuthorizerDelegate<E : Any, P : PermissionConfig, C>(
-    private val builder: ContextualRequirementBuilder<E, P, C>
-) : ContextualAuthorizer<E, P, C> {
-    context(config: P)
-    override fun verify(entity: E, actor: Actor, action: Action, context: C): Boolean {
-        val requirementContext = RequirementContextImpl(action, entity, actor)
-        builder.invoke(requirementContext, config, context)
-        return requirementContext.result()
+        /**
+         * Adapts a [ContextualAuthorizer] to an [Authorizer] using [Unit] as the context.
+         */
+        internal class Adapter<E : Any, P : PermissionConfig>(
+            builder: RequirementBuilder<E, P>
+        ) : Authorizer<E, P>, ContextualAuthorizer<E, P, Unit> by ContextualAuthorizer(builder)
     }
 }

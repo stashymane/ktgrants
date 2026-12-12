@@ -13,12 +13,12 @@ public interface PermissionHolder {
 
     public companion object {
         public fun create(policy: PermissionPolicy, permissions: Set<Permission>): PermissionHolder =
-            PermissionHolderDelegate(policy.process(permissions))
+            Delegate(policy.process(permissions))
+
+        @JvmInline
+        private value class Delegate(override val permissions: PermissionCollection) : PermissionHolder
     }
 }
-
-@JvmInline
-private value class PermissionHolderDelegate(override val permissions: PermissionCollection) : PermissionHolder
 
 context(config: T)
 public inline fun <T : PermissionConfig> PermissionHolder.hasPermission(builder: T.() -> Permission): Boolean =

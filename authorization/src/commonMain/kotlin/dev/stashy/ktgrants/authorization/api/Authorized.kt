@@ -10,16 +10,14 @@ public interface ContextuallyAuthorized<E, P : PermissionConfig, C>
     public companion object {
         public fun <E, P : PermissionConfig, C> by(
             authorizer: ContextualAuthorizer<E, P, C>,
-        ): ContextuallyAuthorized<E, P, C>
-                where E : ContextuallyAuthorized<E, P, C> =
-            ContextuallyAuthorizedDelegate(authorizer)
+        ): ContextuallyAuthorized<E, P, C> where E : ContextuallyAuthorized<E, P, C> =
+            Delegate(authorizer)
+
+        @JvmInline
+        internal value class Delegate<E, P : PermissionConfig, C>(
+            override val authorizer: ContextualAuthorizer<E, P, C>,
+        ) : ContextuallyAuthorized<E, P, C> where E : ContextuallyAuthorized<E, P, C>
     }
 }
 
 public typealias Authorized<E, P> = ContextuallyAuthorized<E, P, Unit>
-
-@JvmInline
-internal value class ContextuallyAuthorizedDelegate<E, P : PermissionConfig, C>(
-    override val authorizer: ContextualAuthorizer<E, P, C>,
-) : ContextuallyAuthorized<E, P, C>
-        where E : ContextuallyAuthorized<E, P, C>
