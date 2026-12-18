@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 
 plugins {
@@ -14,6 +15,7 @@ plugins {
 kotlin {
     explicitApi()
 
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     returnValueCheckerMode = ReturnValueCheckerMode.Full
 
     js {
