@@ -32,7 +32,7 @@ fun contextService() {
 // without context or using lambdas
 fun simpleService() {
     val systemId = Subject("dev1")
-    val actor = PermissionModel.actor(
+    val actor = PermissionModel.actorOf(
         Id("actor"),
         setOf(PermissionModel.Role.Admin on System.withSubject(systemId))
     )

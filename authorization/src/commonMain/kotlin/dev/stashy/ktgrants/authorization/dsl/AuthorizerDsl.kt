@@ -1,10 +1,12 @@
 package dev.stashy.ktgrants.authorization.dsl
 
 import dev.stashy.ktgrants.authorization.Action
+import dev.stashy.ktgrants.authorization.AuthorizationDsl
 import dev.stashy.ktgrants.authorization.Requirement
 import dev.stashy.ktgrants.authorization.RequirementContext
 import dev.stashy.ktgrants.authorization.api.Actor
 
+@AuthorizationDsl
 public interface AuthorizerDsl {
     public companion object : AuthorizerDsl
 

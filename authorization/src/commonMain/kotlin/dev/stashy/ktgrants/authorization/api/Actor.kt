@@ -50,7 +50,6 @@ public interface Actor : SubjectProvider, PermissionHolder {
             permissions: Set<Permission>
         ): Actor = Delegate(policy, subject, permissions)
 
-
         internal class Delegate(
             policy: PermissionPolicy,
             subject: SubjectProvider,

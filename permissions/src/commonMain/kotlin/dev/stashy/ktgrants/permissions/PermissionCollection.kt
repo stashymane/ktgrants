@@ -5,8 +5,12 @@ public fun interface PermissionCollection {
      * Returns true if the [permission] is included in this container.
      */
     public infix fun includes(permission: Permission): Boolean
+
     public infix fun includesAny(permissions: Sequence<Permission>): Boolean =
-        permissions.any { includes(it) }
+        permissions.any(::includes)
+
+    public infix fun includesAll(permissions: Sequence<Permission>): Boolean =
+        permissions.all(::includes)
 }
 
 internal class PermissionSet

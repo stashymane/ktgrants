@@ -14,4 +14,4 @@ data class User(
 data class UserContext(
     val user: User,
     val sessionData: String? = null,
-) : Actor by PermissionModel.actor(user, user.permissions)
+) : Actor by PermissionModel.actorOf(user, user.permissions)

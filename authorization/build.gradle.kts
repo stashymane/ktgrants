@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -15,6 +16,8 @@ plugins {
 
 kotlin {
     explicitApi()
+
+    returnValueCheckerMode = ReturnValueCheckerMode.Full
 
     js {
         browser {

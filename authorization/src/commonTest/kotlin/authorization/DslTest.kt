@@ -24,7 +24,7 @@ class DslTest {
                 ensure { actor.hasPermission { Read on target } }
             }
         }
-        val actor = config.actor(foo, setOf(config.Read on foo))
+        val actor = config.actorOf(foo, setOf(config.Read on foo))
 
         with(config) {
             assertTrue(authorizer.verify(foo, actor, Reading))
@@ -40,7 +40,7 @@ class DslTest {
                 ensure { true }
             }
         }
-        val actor = config.actor(foo, emptySet())
+        val actor = config.actorOf(foo, emptySet())
 
         with(config) {
             assertTrue(authorizer.verify(foo, actor, Reading, Unit))
@@ -51,7 +51,7 @@ class DslTest {
     @Test
     fun `contextual authorize delegates to entity authorizer`() {
         val bar = Bar(Id("bar"), "test")
-        val actor = config.actor(foo, emptySet())
+        val actor = config.actorOf(foo, emptySet())
 
         context(config) {
             assertTrue(actor.authorize(config.Writing, bar, "allowed"))
@@ -67,7 +67,7 @@ class DslTest {
                     ensure { reason == "allowed" }
                 }
             }
-        val actor = config.actor(foo, emptySet())
+        val actor = config.actorOf(foo, emptySet())
 
         with(config) {
             assertTrue(authorizer.verify(foo, actor, Writing, "allowed"))
@@ -82,7 +82,7 @@ class DslTest {
                 ensure { target == "allowed" }
             }
         }
-        val actor = config.actor(foo, emptySet())
+        val actor = config.actorOf(foo, emptySet())
 
         context(config) {
             assertTrue(actor.authorize(using = authorizer) { Reading the "allowed" })
@@ -98,7 +98,7 @@ class DslTest {
                 ensure { target == reason }
             }
         }
-        val actor = config.actor(foo, emptySet())
+        val actor = config.actorOf(foo, emptySet())
 
         context(config) {
             assertTrue(
