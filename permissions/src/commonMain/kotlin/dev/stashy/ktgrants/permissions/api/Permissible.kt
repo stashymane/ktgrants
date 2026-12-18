@@ -6,34 +6,39 @@ import dev.stashy.ktgrants.permissions.Subject
 import dev.stashy.ktgrants.permissions.SubjectProvider
 
 public sealed interface Permissible {
-    public interface Entity : Permissible, ScopeProvider, SubjectProvider {
-        public val scope: Scope
+    public interface Instance : Permissible, ScopeProvider, SubjectProvider {
+        public val scope: dev.stashy.ktgrants.permissions.Scope
         public val subject: Subject
 
-        override fun toScope(): Scope = scope
+        override fun toScope(): dev.stashy.ktgrants.permissions.Scope = scope
         override fun toSubject(): Subject = subject
 
-        private value class Snapshot(override val scope: Scope, override val subject: Subject) : Entity
+        private value class Snapshot(
+            override val scope: dev.stashy.ktgrants.permissions.Scope,
+            override val subject: Subject
+        ) : Instance
 
         public companion object {
-            public operator fun invoke(scopeProvider: ScopeProvider, subjectProvider: SubjectProvider): Entity =
+            public operator fun invoke(scopeProvider: ScopeProvider, subjectProvider: SubjectProvider): Instance =
                 Snapshot(scopeProvider.toScope(), subjectProvider.toSubject())
         }
     }
+    
+    public interface Scope : Permissible, ScopeProvider {
+        public val scope: dev.stashy.ktgrants.permissions.Scope
 
-    public interface Type : Permissible, ScopeProvider {
-        public val scope: Scope
+        public fun withSubject(subject: SubjectProvider): Instance = Instance(scope, subject.toSubject())
 
-        public fun withSubject(subject: SubjectProvider): Entity = Entity(scope, subject.toSubject())
+        override fun toScope(): dev.stashy.ktgrants.permissions.Scope = scope
 
-        override fun toScope(): Scope = scope
-
-        private value class Snapshot(override val scope: Scope) : Type
+        private value class Snapshot(override val scope: dev.stashy.ktgrants.permissions.Scope) : Permissible.Scope
 
         public companion object {
-            public operator fun invoke(scope: Scope): Type = Snapshot(scope)
-            public inline operator fun <reified T> invoke(): Type =
-                Type(Scope(T::class))
+            public operator fun invoke(scope: dev.stashy.ktgrants.permissions.Scope): Permissible.Scope =
+                Snapshot(scope)
+
+            public inline operator fun <reified T> invoke(): Permissible.Scope =
+                Scope(Scope(T::class))
         }
     }
 }

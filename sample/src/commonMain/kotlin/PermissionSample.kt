@@ -7,7 +7,7 @@ import model.*
 import model.PermissionModel.on
 
 // some example data
-object System : Permissible.Type by Permissible.Type<System>()
+object System : Permissible.Scope by Permissible.Scope<System>()
 
 val user = User(
     id = Id("user-1"),

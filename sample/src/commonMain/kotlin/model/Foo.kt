@@ -17,7 +17,7 @@ private object FooAuthorizer : Authorizer<Foo, PermissionModel> by Authorizer({
 data class Foo(
     val id: Id,
     val content: String
-) : Permissible.Entity by Foo.withSubject(id),
+) : Permissible.Instance by Foo.withSubject(id),
     Authorized<Foo, PermissionModel> by Authorized.by(FooAuthorizer) {
-    companion object : Permissible.Type by Permissible.Type<Foo>()
+    companion object : Permissible.Scope by Permissible.Scope<Foo>()
 }

@@ -37,7 +37,7 @@ private object ContextuallyAuthorizedFooAuthorizer : Authorizer<ContextuallyAuth
 private data class ContextuallyAuthorizedFoo(
     val id: Id,
     val name: String,
-) : Permissible.Entity by ContextuallyAuthorizedFoo.withSubject(id),
+) : Permissible.Instance by ContextuallyAuthorizedFoo.withSubject(id),
     Authorized<ContextuallyAuthorizedFoo, AuthModel> by ContextuallyAuthorizedFooAuthorizer {
-    companion object : Permissible.Type by Permissible.Type<ContextuallyAuthorizedFoo>()
+    companion object : Permissible.Scope by Permissible.Scope<ContextuallyAuthorizedFoo>()
 }

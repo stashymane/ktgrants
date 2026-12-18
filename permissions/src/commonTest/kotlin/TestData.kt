@@ -15,20 +15,20 @@ value class Id(val value: String) : SubjectProvider {
 data class Foo(
     val id: Id,
     val name: String
-) : Permissible.Entity by Foo.withSubject(id) {
-    companion object : Permissible.Type by Permissible.Type<Foo>()
+) : Permissible.Instance by Foo.withSubject(id) {
+    companion object : Permissible.Scope by Permissible.Scope<Foo>()
 }
 
 @Serializable
 data class Bar(
     val id: Id,
     val description: String
-) : Permissible.Entity by Permissible.Entity(Bar, id) {
-    companion object : Permissible.Type by Permissible.Type<Bar>()
+) : Permissible.Instance by Permissible.Instance(Bar, id) {
+    companion object : Permissible.Scope by Permissible.Scope<Bar>()
 }
 
 @Serializable
-object System : Permissible.Type by Permissible.Type<System>()
+object System : Permissible.Scope by Permissible.Scope<System>()
 
 object Grants {
     val Access by Grant

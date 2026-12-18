@@ -17,24 +17,24 @@ value class Id(val value: String) : SubjectProvider {
 }
 
 @Serializable
-object System : Permissible.Type by Permissible.Type<System>()
+object System : Permissible.Scope by Permissible.Scope<System>()
 
 @Serializable
 data class Foo(
     val id: Id,
     val name: String
-) : Permissible.Entity by Foo.withSubject(id),
+) : Permissible.Instance by Foo.withSubject(id),
     Authorized<Foo, AuthModel> by Authorized.by(FooAuthorizer) {
-    companion object : Permissible.Type by Permissible.Type<Foo>()
+    companion object : Permissible.Scope by Permissible.Scope<Foo>()
 }
 
 @Serializable
 data class Bar(
     val id: Id,
     val description: String
-) : Permissible.Entity by Bar.withSubject(id),
+) : Permissible.Instance by Bar.withSubject(id),
     ContextuallyAuthorized<Bar, AuthModel, String> by Authorized.by(BarAuthorizer) {
-    companion object : Permissible.Type by Permissible.Type<Bar>()
+    companion object : Permissible.Scope by Permissible.Scope<Bar>()
 }
 
 private object FooAuthorizer : Authorizer<Foo, AuthModel> by Authorizer({
