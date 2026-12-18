@@ -52,7 +52,7 @@ repositories {
 ### Model
 
 ```kotlin
-object PermissionModel : PermissionConfig {
+object PermissionModel : PermissionConfig, AuthConfig {
     val Read by Grant
     val Write by Grant
     val Create by Grant
@@ -61,7 +61,12 @@ object PermissionModel : PermissionConfig {
     val Admin by Grant
     // ...
 
-    override val resolver: PermissionResolver = resolverOf {
+    val Reading by Action
+    val Writing by Action
+    val Creating by Action
+    val Deleting by Action
+
+    override val policy: PermissionPolicy = policyOf {
         grants {
             Admin provides setOf(Read, Write, Create, Delete)
         }
@@ -75,8 +80,11 @@ object PermissionModel : PermissionConfig {
 ### Permissions
 
 ```kotlin
-data class Foo(val id: Id) : Permissible.Entity by Foo.withSubject(id) {
-    companion object : Permissible.Type by Permissible.Type<Foo>()
+data class Foo(
+    val id: Id,
+    val content: String,
+) : Permissible.Instance by Foo.withSubject(id) {
+    companion object : Permissible.Scope by Permissible.Scope<Foo>()
 }
 
 context(PermissionModel) {
@@ -106,22 +114,29 @@ context(PermissionModel) {
 // authorizers should preferably be constructed only once,
 // therefore putting them inside of classes is discouraged
 private object FooAuthorizer : Authorizer<Foo, PermissionModel> by Authorizer({
-    on(Reading or Creating) {
-        ensure { actor.hasPermission { Read on target } }
+    on(Reading, Creating) {
+        ensure(
+            actor.hasPermission { Read on target } otherwise { "Read permission required" }
+        )
         // additional checks if needed
     }
     on(Writing) {
-        ensure { actor.hasPermission { Write on target } }
+        ensure(
+            actor.hasPermission { Write on target } otherwise { "Write permission required" }
+        )
     }
     on(Deleting) {
-        deny()
+        deny("Deleting is not allowed")
     }
 })
 
 // updated Foo class from the Permissions example, now implementing Authorized<...>
-data class Foo(val id: Id) : Permissible.Entity by Foo.withSubject(id),
+data class Foo(
+    val id: Id,
+    val content: String,
+) : Permissible.Instance by Foo.withSubject(id),
     Authorized<Foo, PermissionModel> by Authorized.by(FooAuthorizer) {
-    companion object : Permissible.Type by Permissible.Type<Foo>()
+    companion object : Permissible.Scope by Permissible.Scope<Foo>()
 }
 
 context(PermissionModel) {
@@ -133,10 +148,19 @@ context(PermissionModel) {
     )
     val userContext = UserContext(user)
 
-    // the important bit:
-    if (userContext.authorize { Reading the foo }.isSuccess) {
-        // etc.
-    }
+    userContext.authorize { Reading the foo }.fold(
+        onSuccess = {
+            // read foo
+        },
+        onFailure = { failure ->
+            val reasons = failure.results.mapNotNull { requirementResult ->
+                (requirementResult as? Requirement.Result.Denied)?.reason
+            }
+            throw IllegalArgumentException(
+                "User ${user.id} is not allowed to read ${foo.id}: ${reasons.joinToString()}"
+            )
+        }
+    )
 }
 ```
 
