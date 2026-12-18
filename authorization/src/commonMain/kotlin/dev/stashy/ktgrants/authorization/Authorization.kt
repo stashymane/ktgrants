@@ -18,9 +18,9 @@ public value class Authorization<out E>(
         }
 
         /**
-         * @property results the failed requirement results, or empty if no requirements were evaluated.
+         * @property results the denied requirement results, or empty if no requirements were evaluated.
          */
-        public value class Failure(public val results: List<Requirement.Result>) : Result {
+        public value class Failure(public val results: List<Requirement.Result.Denied>) : Result {
             override val isSuccess: Boolean
                 get() = false
         }

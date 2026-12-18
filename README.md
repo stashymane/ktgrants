@@ -153,9 +153,7 @@ context(PermissionModel) {
             // read foo
         },
         onFailure = { failure ->
-            val reasons = failure.results.mapNotNull { requirementResult ->
-                (requirementResult as? Requirement.Result.Denied)?.reason
-            }
+            val reasons = failure.results.mapNotNull { it.reason }
             throw IllegalArgumentException(
                 "User ${user.id} is not allowed to read ${foo.id}: ${reasons.joinToString()}"
             )

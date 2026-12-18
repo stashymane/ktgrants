@@ -33,7 +33,7 @@ class AuthorizationResultTest {
 
     @Test
     fun `failure helpers expose results and only run failed branches`() {
-        val results = listOf<Requirement.Result>(Denied(), Denied("denied"))
+        val results = listOf(Denied(), Denied("denied"))
         val result: Result = Failure(results)
         var successCalls = 0
         var failureCalls = 0
