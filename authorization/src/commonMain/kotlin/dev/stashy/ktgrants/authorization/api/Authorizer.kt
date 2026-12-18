@@ -1,10 +1,11 @@
 package dev.stashy.ktgrants.authorization.api
 
 import dev.stashy.ktgrants.authorization.Action
-import dev.stashy.ktgrants.authorization.ContextualRequirementBuilder
-import dev.stashy.ktgrants.authorization.RequirementBuilder
-import dev.stashy.ktgrants.authorization.RequirementContextImpl
+import dev.stashy.ktgrants.authorization.RequirementContext
 import dev.stashy.ktgrants.permissions.PermissionConfig
+
+public typealias ContextualRequirementBuilder<E, P, C> = context(RequirementContext<E>) P.(C) -> Unit
+public typealias RequirementBuilder<E, P> = ContextualRequirementBuilder<E, P, Unit>
 
 public interface ContextualAuthorizer<E : Any, P : PermissionConfig, C> {
     context(config: P)
@@ -20,7 +21,7 @@ public interface ContextualAuthorizer<E : Any, P : PermissionConfig, C> {
         ) : ContextualAuthorizer<E, P, C> {
             context(config: P)
             override fun verify(entity: E, actor: Actor, action: Action, context: C): Boolean =
-                RequirementContextImpl(action, entity, actor).apply {
+                RequirementContext.of(action, entity, actor).apply {
                     builder.invoke(this, config, context)
                 }.result()
         }

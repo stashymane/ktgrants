@@ -6,6 +6,7 @@ import Id
 import dev.stashy.ktgrants.authorization.api.Authorizer
 import dev.stashy.ktgrants.authorization.api.ContextualAuthorizer
 import dev.stashy.ktgrants.authorization.api.authorize
+import dev.stashy.ktgrants.authorization.otherwise
 import dev.stashy.ktgrants.permissions.api.hasPermission
 import dev.stashy.ktgrants.permissions.dsl.GrantDsl.Companion.on
 import kotlin.test.Test
@@ -20,7 +21,7 @@ class DslTest {
     fun `authorizable verification`() {
         val authorizer = Authorizer<Foo, AuthModel> {
             on(Reading, Creating) {
-                ensure { actor.hasPermission { Read on target } }
+                ensure(actor.hasPermission { Read on target })
             }
         }
         val actor = config.actorOf(foo, setOf(config.Read on foo))
@@ -33,10 +34,31 @@ class DslTest {
     }
 
     @Test
+    fun `ensure supports direct results and requirement lambdas`() {
+        val authorizer = Authorizer<Foo, AuthModel> {
+            on(Reading) {
+                ensure(
+                    actor.hasPermission { Read on target } otherwise { "Read permission required" }
+                )
+                ensure {
+                    actor.hasPermission { Read on target } otherwise { "Read permission required" }
+                }
+            }
+        }
+        val allowedActor = config.actorOf(foo, setOf(config.Read on foo))
+        val deniedActor = config.actorOf(foo, emptySet())
+
+        with(config) {
+            assertTrue(authorizer.verify(foo, allowedActor, Reading))
+            assertFalse(authorizer.verify(foo, deniedActor, Reading))
+        }
+    }
+
+    @Test
     fun `authorizer is usable as contextual authorizer with unit context`() {
         val authorizer: ContextualAuthorizer<Foo, AuthModel, Unit> = Authorizer<Foo, AuthModel> {
             on(Reading) {
-                ensure { true }
+                ensure(true)
             }
         }
         val actor = config.actorOf(foo, emptySet())
@@ -63,7 +85,7 @@ class DslTest {
         val authorizer =
             ContextualAuthorizer<Foo, AuthModel, String> { reason ->
                 on(Writing) {
-                    ensure { reason == "allowed" }
+                    ensure(reason == "allowed")
                 }
             }
         val actor = config.actorOf(foo, emptySet())
@@ -78,7 +100,7 @@ class DslTest {
     fun `authorize uses separate authorizer`() {
         val authorizer = Authorizer<String, AuthModel> {
             on(Reading) {
-                ensure { target == "allowed" }
+                ensure(target == "allowed")
             }
         }
         val actor = config.actorOf(foo, emptySet())
@@ -94,7 +116,7 @@ class DslTest {
     fun `contextual authorize uses separate authorizer`() {
         val authorizer = ContextualAuthorizer<String, AuthModel, String> { reason ->
             on(Writing) {
-                ensure { target == reason }
+                ensure(target == reason)
             }
         }
         val actor = config.actorOf(foo, emptySet())

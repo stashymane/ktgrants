@@ -3,6 +3,7 @@ import dev.stashy.ktgrants.authorization.api.Authorized
 import dev.stashy.ktgrants.authorization.api.Authorizer
 import dev.stashy.ktgrants.authorization.api.ContextualAuthorizer
 import dev.stashy.ktgrants.authorization.api.ContextuallyAuthorized
+import dev.stashy.ktgrants.authorization.ensureEquals
 import dev.stashy.ktgrants.permissions.Subject
 import dev.stashy.ktgrants.permissions.SubjectProvider
 import dev.stashy.ktgrants.permissions.api.Permissible
@@ -39,12 +40,14 @@ data class Bar(
 
 private object FooAuthorizer : Authorizer<Foo, AuthModel> by Authorizer({
     on(Reading, Creating) {
-        ensure { actor.hasPermission { Read on target } }
+        ensure(actor.hasPermission { Read on target })
+        ensure(actor.hasPermission { Read on target })
+        ensure(actor.hasPermission { Read on target })
     }
 })
 
 private object BarAuthorizer : ContextualAuthorizer<Bar, AuthModel, String> by ContextualAuthorizer({ reason ->
     on(Writing) {
-        ensure { reason == "allowed" }
+        ensureEquals("allowed", reason)
     }
 })

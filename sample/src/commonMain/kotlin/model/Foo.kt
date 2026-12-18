@@ -7,10 +7,10 @@ import dev.stashy.ktgrants.permissions.api.hasPermission
 
 private object FooAuthorizer : Authorizer<Foo, PermissionModel> by Authorizer({
     on(Reading, Creating) {
-        ensure { actor.hasPermission { Read on target } }
+        ensure(actor.hasPermission { Read on target })
     }
     on(Writing) {
-        ensure { actor.hasPermission { Write on target } }
+        ensure(actor.hasPermission { Write on target })
     }
 })
 

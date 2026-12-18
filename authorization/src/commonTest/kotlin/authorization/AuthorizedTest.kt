@@ -28,7 +28,7 @@ class AuthorizedTest {
 
 private object ContextuallyAuthorizedFooAuthorizer : Authorizer<ContextuallyAuthorizedFoo, AuthModel> by Authorizer({
     on(Reading, Creating) {
-        ensure { true }
+        allow()
     }
 }), Authorized<ContextuallyAuthorizedFoo, AuthModel> {
     override val authorizer get() = this
