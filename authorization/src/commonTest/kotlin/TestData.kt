@@ -3,7 +3,6 @@ import dev.stashy.ktgrants.authorization.api.Authorized
 import dev.stashy.ktgrants.authorization.api.Authorizer
 import dev.stashy.ktgrants.authorization.api.ContextualAuthorizer
 import dev.stashy.ktgrants.authorization.api.ContextuallyAuthorized
-import dev.stashy.ktgrants.authorization.or
 import dev.stashy.ktgrants.permissions.Subject
 import dev.stashy.ktgrants.permissions.SubjectProvider
 import dev.stashy.ktgrants.permissions.api.Permissible
@@ -39,7 +38,7 @@ data class Bar(
 }
 
 private object FooAuthorizer : Authorizer<Foo, AuthModel> by Authorizer({
-    on(Reading or Creating) {
+    on(Reading, Creating) {
         ensure { actor.hasPermission { Read on target } }
     }
 })

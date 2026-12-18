@@ -3,7 +3,6 @@ package authorization
 import Id
 import dev.stashy.ktgrants.authorization.api.Authorized
 import dev.stashy.ktgrants.authorization.api.Authorizer
-import dev.stashy.ktgrants.authorization.or
 import dev.stashy.ktgrants.permissions.Subject
 import dev.stashy.ktgrants.permissions.api.Permissible
 import kotlin.test.Test
@@ -28,7 +27,7 @@ class AuthorizedTest {
 }
 
 private object ContextuallyAuthorizedFooAuthorizer : Authorizer<ContextuallyAuthorizedFoo, AuthModel> by Authorizer({
-    on(Reading or Creating) {
+    on(Reading, Creating) {
         ensure { true }
     }
 }), Authorized<ContextuallyAuthorizedFoo, AuthModel> {

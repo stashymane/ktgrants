@@ -2,12 +2,11 @@ package model
 
 import dev.stashy.ktgrants.authorization.api.Authorized
 import dev.stashy.ktgrants.authorization.api.Authorizer
-import dev.stashy.ktgrants.authorization.or
 import dev.stashy.ktgrants.permissions.api.Permissible
 import dev.stashy.ktgrants.permissions.api.hasPermission
 
 private object FooAuthorizer : Authorizer<Foo, PermissionModel> by Authorizer({
-    on(Reading or Creating) {
+    on(Reading, Creating) {
         ensure { actor.hasPermission { Read on target } }
     }
     on(Writing) {

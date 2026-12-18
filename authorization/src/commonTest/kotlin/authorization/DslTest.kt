@@ -6,7 +6,6 @@ import Id
 import dev.stashy.ktgrants.authorization.api.Authorizer
 import dev.stashy.ktgrants.authorization.api.ContextualAuthorizer
 import dev.stashy.ktgrants.authorization.api.authorize
-import dev.stashy.ktgrants.authorization.or
 import dev.stashy.ktgrants.permissions.api.hasPermission
 import dev.stashy.ktgrants.permissions.dsl.GrantDsl.Companion.on
 import kotlin.test.Test
@@ -20,7 +19,7 @@ class DslTest {
     @Test
     fun `authorizable verification`() {
         val authorizer = Authorizer<Foo, AuthModel> {
-            on(Reading or Creating) {
+            on(Reading, Creating) {
                 ensure { actor.hasPermission { Read on target } }
             }
         }

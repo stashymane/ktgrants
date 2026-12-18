@@ -29,8 +29,5 @@ public interface AuthorizerDsl {
     public fun <E> deny(): Unit = ctx.deny()
 
     context(ctx: RequirementContext<E>)
-    public fun <E> on(actions: Set<Action>, run: () -> Unit): Unit = ctx.on(actions, run)
-
-    context(ctx: RequirementContext<E>)
-    public fun <E> on(action: Action, run: () -> Unit): Unit = ctx.on(action, run)
+    public fun <E> on(vararg actions: Action, run: () -> Unit): Unit = ctx.on(actions.toSet(), run)
 }

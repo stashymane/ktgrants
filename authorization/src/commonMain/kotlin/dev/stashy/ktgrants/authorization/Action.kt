@@ -3,13 +3,11 @@ package dev.stashy.ktgrants.authorization
 import dev.stashy.ktgrants.internal.KtgrantsInternalApi
 import dev.stashy.ktgrants.internal.pascalToKebab
 import kotlinx.serialization.Serializable
-import kotlin.jvm.JvmInline
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
 @Serializable
-@JvmInline
 public value class Action(public val name: String) {
     /**
      * Delegate to create an [Action] based on the delegated field name.
