@@ -5,6 +5,7 @@ import Foo
 import Id
 import dev.stashy.ktgrants.authorization.api.Authorizer
 import dev.stashy.ktgrants.authorization.api.ContextualAuthorizer
+import dev.stashy.ktgrants.authorization.api.authorize
 import dev.stashy.ktgrants.authorization.or
 import dev.stashy.ktgrants.permissions.api.hasPermission
 import dev.stashy.ktgrants.permissions.dsl.GrantDsl.Companion.on
@@ -71,6 +72,41 @@ class DslTest {
         with(config) {
             assertTrue(authorizer.verify(foo, actor, Writing, "allowed"))
             assertFalse(authorizer.verify(foo, actor, Writing, "denied"))
+        }
+    }
+
+    @Test
+    fun `authorize uses separate authorizer`() {
+        val authorizer = Authorizer<String, AuthModel> {
+            on(Reading) {
+                ensure { target == "allowed" }
+            }
+        }
+        val actor = config.actor(foo, emptySet())
+
+        context(config) {
+            assertTrue(actor.authorize(using = authorizer) { Reading the "allowed" })
+            assertFalse(actor.authorize(using = authorizer) { Reading the "denied" })
+            assertFalse(actor.authorize(using = authorizer) { Writing the "allowed" })
+        }
+    }
+
+    @Test
+    fun `contextual authorize uses separate authorizer`() {
+        val authorizer = ContextualAuthorizer<String, AuthModel, String> { reason ->
+            on(Writing) {
+                ensure { target == reason }
+            }
+        }
+        val actor = config.actor(foo, emptySet())
+
+        context(config) {
+            assertTrue(
+                actor.authorize(using = authorizer, context = "allowed") { Writing the "allowed" }
+            )
+            assertFalse(
+                actor.authorize(using = authorizer, context = "denied") { Writing the "allowed" }
+            )
         }
     }
 }
