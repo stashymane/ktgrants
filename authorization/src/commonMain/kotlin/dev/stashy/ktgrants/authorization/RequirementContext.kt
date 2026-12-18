@@ -29,8 +29,13 @@ public sealed interface RequirementContext<E> {
                 results.add(requirement.evaluate())
             }
 
-            internal fun result(): Boolean {
-                return results.isNotEmpty() && results.all { it == Requirement.Result.Allowed }
+            internal fun result(): Authorization.Result {
+                val failures = results.filterIsInstance<Denied>()
+                return if (results.isNotEmpty() && failures.isEmpty()) {
+                    Authorization.Result.Success
+                } else {
+                    Authorization.Result.Failure(failures)
+                }
             }
         }
     }

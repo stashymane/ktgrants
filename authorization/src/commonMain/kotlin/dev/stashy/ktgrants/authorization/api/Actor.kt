@@ -2,6 +2,7 @@ package dev.stashy.ktgrants.authorization.api
 
 import dev.stashy.ktgrants.authorization.Action
 import dev.stashy.ktgrants.authorization.Authorization
+import dev.stashy.ktgrants.authorization.Authorization.Result
 import dev.stashy.ktgrants.permissions.Permission
 import dev.stashy.ktgrants.permissions.PermissionConfig
 import dev.stashy.ktgrants.permissions.PermissionPolicy
@@ -13,7 +14,7 @@ public interface Actor : SubjectProvider, PermissionHolder {
     public fun <E, P> authorize(
         action: Action,
         entity: E,
-    ): Boolean
+    ): Result
             where E : Authorized<E, P>, P : PermissionConfig =
         entity.authorizer.verify(entity, this, action, Unit)
 
@@ -22,7 +23,7 @@ public interface Actor : SubjectProvider, PermissionHolder {
         action: Action,
         entity: E,
         context: C,
-    ): Boolean
+    ): Result
             where E : ContextuallyAuthorized<E, P, C>, P : PermissionConfig =
         entity.authorizer.verify(entity, this, action, context)
 
@@ -31,7 +32,7 @@ public interface Actor : SubjectProvider, PermissionHolder {
         action: Action,
         entity: E,
         using: Authorizer<E, P>,
-    ): Boolean where P : PermissionConfig =
+    ): Result where P : PermissionConfig =
         authorize(action, entity, Unit, using)
 
     context(config: P)
@@ -40,7 +41,7 @@ public interface Actor : SubjectProvider, PermissionHolder {
         entity: E,
         context: C,
         using: ContextualAuthorizer<E, P, C>,
-    ): Boolean where P : PermissionConfig =
+    ): Result where P : PermissionConfig =
         using.verify(entity, this, action, context)
 
     public companion object {
@@ -63,7 +64,7 @@ public interface Actor : SubjectProvider, PermissionHolder {
 context(config: P)
 public inline fun <E, P> Actor.authorize(
     builder: P.() -> Authorization<E>,
-): Boolean
+): Result
         where E : Authorized<E, P>, P : AuthConfig {
     val request = builder(config)
     return authorize(request.action, request.entity)
@@ -73,7 +74,7 @@ context(config: P)
 public inline fun <E, P, C> Actor.authorize(
     context: C,
     builder: P.() -> Authorization<E>,
-): Boolean
+): Result
         where E : ContextuallyAuthorized<E, P, C>, P : AuthConfig {
     val request = builder(config)
     return authorize(request.action, request.entity, context)
@@ -83,7 +84,7 @@ context(config: P)
 public inline fun <E : Any, P> Actor.authorize(
     using: Authorizer<E, P>,
     builder: P.() -> Authorization<E>,
-): Boolean where P : AuthConfig {
+): Result where P : AuthConfig {
     val request = builder(config)
     return authorize(request.action, request.entity, using)
 }
@@ -93,7 +94,7 @@ public inline fun <E : Any, P, C> Actor.authorize(
     using: ContextualAuthorizer<E, P, C>,
     context: C,
     builder: P.() -> Authorization<E>,
-): Boolean where P : AuthConfig {
+): Result where P : AuthConfig {
     val request = builder(config)
     return authorize(request.action, request.entity, context, using)
 }

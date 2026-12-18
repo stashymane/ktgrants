@@ -16,9 +16,9 @@ class AuthorizableTest {
     @Test
     fun `authorize delegates to entity authorizer`() = context(config) {
         val actor = actorOf(foo, setOf(config.Read on foo))
-        
-        assertTrue(actor.authorize { Reading the foo })
-        assertTrue(actor.authorize { Creating the foo })
-        assertFalse(actor.authorize { Writing the foo })
+
+        assertTrue(actor.authorize { Reading the foo }.isSuccess)
+        assertTrue(actor.authorize { Creating the foo }.isSuccess)
+        assertFalse(actor.authorize { Writing the foo }.isSuccess)
     }
 }

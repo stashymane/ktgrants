@@ -42,11 +42,11 @@ class RequirementsTest {
         }
 
         with(config) {
-            assertTrue(authorizer.verify(foo, actor, Reading))
+            assertTrue(authorizer.verify(foo, actor, Reading).isSuccess)
             assertEquals(1, conditionEvaluations)
             assertEquals(0, messageEvaluations)
 
-            assertFalse(authorizer.verify(foo, actor, Writing))
+            assertFalse(authorizer.verify(foo, actor, Writing).isSuccess)
             assertEquals(2, conditionEvaluations)
             assertEquals(3, messageEvaluations)
         }
@@ -60,7 +60,7 @@ class RequirementsTest {
         val authorizer = permissionAuthorizer()
 
         with(config) {
-            assertTrue(authorizer.verify(foo, actor, Reading))
+            assertTrue(authorizer.verify(foo, actor, Reading).isSuccess)
         }
     }
 
@@ -72,7 +72,7 @@ class RequirementsTest {
         val authorizer = permissionAuthorizer()
 
         with(config) {
-            assertFalse(authorizer.verify(foo, actor, Reading))
+            assertFalse(authorizer.verify(foo, actor, Reading).isSuccess)
         }
     }
 

@@ -134,7 +134,7 @@ context(PermissionModel) {
     val userContext = UserContext(user)
 
     // the important bit:
-    if (userContext.authorize { Reading the foo }) {
+    if (userContext.authorize { Reading the foo }.isSuccess) {
         // etc.
     }
 }

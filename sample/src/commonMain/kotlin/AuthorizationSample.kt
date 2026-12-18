@@ -12,7 +12,7 @@ fun authSample() {
     )
     val userContext = UserContext(user)
 
-    if (userContext.authorize { Reading the foo }) {
+    if (userContext.authorize { Reading the foo }.isSuccess) {
         // read foo
     } else {
         throw IllegalArgumentException("User ${user.id} is not allowed to read ${foo.id}")

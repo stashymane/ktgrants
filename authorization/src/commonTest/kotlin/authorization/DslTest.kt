@@ -27,9 +27,9 @@ class DslTest {
         val actor = config.actorOf(foo, setOf(config.Read on foo))
 
         with(config) {
-            assertTrue(authorizer.verify(foo, actor, Reading))
-            assertTrue(authorizer.verify(foo, actor, Creating))
-            assertFalse(authorizer.verify(foo, actor, Writing))
+            assertTrue(authorizer.verify(foo, actor, Reading).isSuccess)
+            assertTrue(authorizer.verify(foo, actor, Creating).isSuccess)
+            assertFalse(authorizer.verify(foo, actor, Writing).isSuccess)
         }
     }
 
@@ -49,8 +49,8 @@ class DslTest {
         val deniedActor = config.actorOf(foo, emptySet())
 
         with(config) {
-            assertTrue(authorizer.verify(foo, allowedActor, Reading))
-            assertFalse(authorizer.verify(foo, deniedActor, Reading))
+            assertTrue(authorizer.verify(foo, allowedActor, Reading).isSuccess)
+            assertFalse(authorizer.verify(foo, deniedActor, Reading).isSuccess)
         }
     }
 
@@ -64,8 +64,8 @@ class DslTest {
         val actor = config.actorOf(foo, emptySet())
 
         with(config) {
-            assertTrue(authorizer.verify(foo, actor, Reading, Unit))
-            assertFalse(authorizer.verify(foo, actor, Writing, Unit))
+            assertTrue(authorizer.verify(foo, actor, Reading, Unit).isSuccess)
+            assertFalse(authorizer.verify(foo, actor, Writing, Unit).isSuccess)
         }
     }
 
@@ -75,8 +75,8 @@ class DslTest {
         val actor = config.actorOf(foo, emptySet())
 
         context(config) {
-            assertTrue(actor.authorize(config.Writing, bar, "allowed"))
-            assertFalse(actor.authorize(config.Writing, bar, "denied"))
+            assertTrue(actor.authorize(config.Writing, bar, "allowed").isSuccess)
+            assertFalse(actor.authorize(config.Writing, bar, "denied").isSuccess)
         }
     }
 
@@ -91,8 +91,8 @@ class DslTest {
         val actor = config.actorOf(foo, emptySet())
 
         with(config) {
-            assertTrue(authorizer.verify(foo, actor, Writing, "allowed"))
-            assertFalse(authorizer.verify(foo, actor, Writing, "denied"))
+            assertTrue(authorizer.verify(foo, actor, Writing, "allowed").isSuccess)
+            assertFalse(authorizer.verify(foo, actor, Writing, "denied").isSuccess)
         }
     }
 
@@ -106,9 +106,9 @@ class DslTest {
         val actor = config.actorOf(foo, emptySet())
 
         context(config) {
-            assertTrue(actor.authorize(using = authorizer) { Reading the "allowed" })
-            assertFalse(actor.authorize(using = authorizer) { Reading the "denied" })
-            assertFalse(actor.authorize(using = authorizer) { Writing the "allowed" })
+            assertTrue(actor.authorize(using = authorizer) { Reading the "allowed" }.isSuccess)
+            assertFalse(actor.authorize(using = authorizer) { Reading the "denied" }.isSuccess)
+            assertFalse(actor.authorize(using = authorizer) { Writing the "allowed" }.isSuccess)
         }
     }
 
@@ -123,10 +123,10 @@ class DslTest {
 
         context(config) {
             assertTrue(
-                actor.authorize(using = authorizer, context = "allowed") { Writing the "allowed" }
+                actor.authorize(using = authorizer, context = "allowed") { Writing the "allowed" }.isSuccess
             )
             assertFalse(
-                actor.authorize(using = authorizer, context = "denied") { Writing the "allowed" }
+                actor.authorize(using = authorizer, context = "denied") { Writing the "allowed" }.isSuccess
             )
         }
     }
